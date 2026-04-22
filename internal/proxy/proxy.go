@@ -31,7 +31,7 @@ func ConvertRequest(clientReq *http.Request, body map[string]interface{}, cfg *c
 	// Map model name
 	if model, ok := body["model"].(string); ok {
 		anthropicReq["model"] = MapModelName(model, cfg.ModelMapping)
-		logWrite("REQ model=%s -> mapped_to=%s", model, MapModelName(model, cfg.ModelMapping))
+		logDebug("model=%s -> mapped_to=%s", model, MapModelName(model, cfg.ModelMapping))
 	}
 
 	// Convert messages: extract system messages and convert the rest
@@ -91,7 +91,7 @@ func ConvertRequest(clientReq *http.Request, body map[string]interface{}, cfg *c
 		return nil, fmt.Errorf("marshal anthropic request: %w", err)
 	}
 
-	logWrite("REQ body=%s", sanitize(string(jsonData), 10000))
+	logDebug("anthropic request body=%s", sanitize(string(jsonData), 10000))
 
 	url := cfg.AnthropicBaseURL + "/v1/messages"
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(jsonData))
@@ -336,7 +336,7 @@ func handleNonStream(w http.ResponseWriter, anthropicReq *http.Request) {
 	client := &http.Client{}
 	resp, err := client.Do(anthropicReq)
 	if err != nil {
-		logWrite("ERR forward failed: %v", err)
+		logError("forward failed: %v", err)
 		writeProxyError(w, fmt.Errorf("forward request to Anthropic: %w", err))
 		return
 	}
@@ -345,7 +345,7 @@ func handleNonStream(w http.ResponseWriter, anthropicReq *http.Request) {
 	// Passthrough non-2xx errors
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		respBody, _ := io.ReadAll(resp.Body)
-		logWrite("ERR Anthropic %d: %s", resp.StatusCode, sanitize(string(respBody), 500))
+		logError("Anthropic %d: %s", resp.StatusCode, sanitize(string(respBody), 500))
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(resp.StatusCode)
 		w.Write(respBody)
@@ -378,7 +378,7 @@ func handleStream(w http.ResponseWriter, anthropicReq *http.Request) {
 	client := &http.Client{}
 	resp, err := client.Do(anthropicReq)
 	if err != nil {
-		logWrite("ERR stream forward failed: %v", err)
+		logError("stream forward failed: %v", err)
 		fmt.Fprintf(w, "data: {\"error\": %q}\n\n", err.Error())
 		return
 	}
@@ -386,7 +386,7 @@ func handleStream(w http.ResponseWriter, anthropicReq *http.Request) {
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		respBody, _ := io.ReadAll(resp.Body)
-		logWrite("ERR Anthropic stream %d: %s", resp.StatusCode, sanitize(string(respBody), 500))
+		logError("Anthropic stream %d: %s", resp.StatusCode, sanitize(string(respBody), 500))
 		w.WriteHeader(resp.StatusCode)
 		w.Write(respBody)
 		return

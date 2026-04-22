@@ -28,7 +28,9 @@ func main() {
 		fmt.Fprint(w, `{"status":"ok"}`)
 	})
 
-	log.Printf("openai-proxy listening on %s", cfg.ListenAddr)
+	proxy.SetLogLevel(cfg.LogLevel)
+
+	log.Printf("openai-proxy listening on %s (log_level=%s)", cfg.ListenAddr, cfg.LogLevel)
 	if err := http.ListenAndServe(cfg.ListenAddr, nil); err != nil {
 		log.Fatalf("Server failed: %v", err)
 	}

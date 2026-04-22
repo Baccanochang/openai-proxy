@@ -20,11 +20,12 @@ var DefaultModelMapping = map[string]string{
 
 // Config holds the proxy server configuration.
 type Config struct {
-	ListenAddr      string            `yaml:"listen_addr"`
-	AnthropicBaseURL string           `yaml:"anthropic_base_url"`
-	APIKey          string            `yaml:"api_key"`
-	AuthMode        string            `yaml:"auth_mode"`
-	ModelMapping    map[string]string `yaml:"model_mapping"`
+	ListenAddr       string            `yaml:"listen_addr"`
+	AnthropicBaseURL string            `yaml:"anthropic_base_url"`
+	APIKey           string            `yaml:"api_key"`
+	AuthMode         string            `yaml:"auth_mode"`
+	LogLevel         string            `yaml:"log_level"`
+	ModelMapping     map[string]string `yaml:"model_mapping"`
 }
 
 // LoadConfig reads and validates the YAML config from the given path.
